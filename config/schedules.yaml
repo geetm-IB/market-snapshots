@@ -1,0 +1,28 @@
+# All intervals in seconds. "business-hours" variants switch on local market time.
+quotes:            {interval: 60, fundamentals_interval: 1800, keep_days: 7}
+fx:                {interval: 900, keep_days: 30}
+pm_discovery:      {interval: 1200}
+polymarket_live:   {mode: websocket, poll_fallback_interval: 15, min_tick_seconds: 10}
+kalshi_live:       {interval: 15}
+polymarket_trades: {interval: 12}
+kalshi_trades:     {interval: 30}
+edgar:             {interval_open: 60, interval_closed: 600, backfill_days: 400, tz: America/New_York, open: "06:00", close: "20:00", weekdays_only: true}
+dart:              {interval_open: 120, interval_closed: 1800, backfill_days: 400, tz: Asia/Seoul, open: "08:00", close: "19:00", weekdays_only: true}
+twse:              {daily_checks: ["17:30", "18:30", "20:00", "22:00"], tz: Asia/Taipei}
+# AFM: interval_closed 0 = no requests at all outside Dutch business hours
+afm:               {interval_open: 1800, interval_closed: 0, tz: Europe/Amsterdam, open: "08:00", close: "18:00", weekdays_only: true}
+# Unusual volume of watch-only US listings (SKHY): every 5 min in US regular hours, nothing outside them
+us_volume:         {interval_open: 300, interval_closed: 0, tz: America/New_York, open: "09:30", close: "16:00", weekdays_only: true}
+# Analyst consensus: the job wakes hourly; each listing is re-checked every 6 h, hourly for 3 days after earnings
+consensus:         {interval: 3600}
+# Your Excel models: checked every 30 min, re-read only when a file changed
+models:            {interval: 1800}
+# Market history (3/6-month changes) and share-price impact: every 6 h (first run backfills ~6 months)
+market_history:    {interval: 21600}
+news_repo:         {interval: 300}
+signals:           {interval: 60}
+downsample:        {interval: 3600, keep_raw_hours: 48, bar_seconds: 60}
+identifiers:       {interval: 86400}
+# MARKET_SOURCE=github (collector/market_mirror.py): download the GitHub job's snapshot; the job runs every 30 min
+market_mirror:     {interval: 300}
+github_market_job: {interval: 2400}   # staleness of the job's own sources: stale after 3 x 40 min

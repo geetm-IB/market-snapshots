@@ -1,0 +1,42 @@
+# Radar scoring (§5). Score = sum of weights of rules that fire, capped at 100.
+alert_threshold: 60
+lookback_hours: 24
+
+prefilter:               # only trades passing this get wallet enrichment
+  min_notional_usd: 500
+
+rules:
+  fresh_wallet:   {weight: 25, max_age_hours: 24, max_lifetime_trades: 3}
+  concentration:  {weight: 20, min_share: 0.85}
+  size:           {weight: 20, min_notional_usd: 1000, min_share_of_24h_volume: 0.05}
+  long_odds:      {weight: 15, max_price: 0.25}
+  cluster:        {weight: 15, min_fresh_wallets: 3, window_minutes: 10}
+  timing:         {weight: 10, closes_within_days: 7}
+
+kalshi:                  # size-only (no identities in the public feed)
+  min_multiple_of_24h_avg: 5    # trade or 5-min burst >= 5x the market's average 5-min notional (24 h)
+  min_zscore: 3.0               # ...or a z-score >= 3 against the market's own 5-min buckets (once 12+ exist)
+  burst_window_minutes: 5
+  min_notional_usd: 1000        # floor, so near-dead markets do not alert on every small trade
+
+polymarket:
+  buys_only: true               # sells are stored but never alerted
+  poll_hot_every_cycle: true    # markets the WebSocket just saw trade in are polled every cycle,
+  cold_every_n_cycles: 3        # the rest every 3rd cycle
+  first_run_lookback_hours: 24  # alerts are created for trades younger than this
+  max_pages_per_poll: 5
+
+wallet_cache_minutes: 60
+# "Thin" market: 24 h volume below this (USD). A thin market gets a "! thin" flag, and its moves don't count in
+# "signals lining up" or the Overview's biggest move. Your choice, 2026-12-18: 1,000 USD on NVDA; 250 USD elsewhere
+# (there the meaningful markets trade ~500-1,200 USD a day, the noise under ~130 USD).
+thin_market_volume_usd: 250
+thin_market_volume_usd_by_ticker:
+  NVDA: 1000
+  META: 1000                    # your choice, 2026-12-25
+
+# US trading volume of watch-only listings (SKHY): alert when today's volume runs this many times a normal day's
+# pace by the same time, or when one 5-min bar is this many times the previous sessions' median 5-min bar.
+us_volume:
+  pace_alert: 2.5
+  burst_multiple: 6

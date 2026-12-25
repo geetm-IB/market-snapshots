@@ -1,0 +1,23 @@
+# Manual overrides for prediction-market classification (§3.1).
+# Target one market with market_id ("polymarket:<conditionId>" | "kalshi:<market ticker>")
+# or a whole event with event_id ("polymarket:event:<id>" | "kalshi:event:<event ticker>").
+# The review report (scripts/market_review.py) prints both ids for every market it lists.
+#
+# include:   force a market/event onto a ticker even if keywords don't match (or a rule excluded it)
+# exclude:   never show this market/event for this ticker
+# set:       override relevance / kind / group / importance (high|normal|low) for a (market or event, ticker) pair;
+#            importance_reason is the hover text of the "low importance" flag (default "manual override")
+#
+# Example:
+# include:
+#   - {market_id: "kalshi:EXAMPLE-26DEC31", ticker: NVDA, relevance: indirect, kind: binary_event}
+# exclude:
+#   - {market_id: "polymarket:0xabc...", ticker: CRDO}
+# set:
+#   - {market_id: "polymarket:0xdef...", ticker: TSM, relevance: direct, kind: binary_event, group: export-controls}
+include: []
+exclude: []
+set:
+  # Your choice, 2026-12-18: the "Where will Jensen Huang work next? -> TSMC" bets stay on the TSM tab, flagged low.
+  - {event_id: "kalshi:event:KXJOINJENSENHUANG-27JAN", ticker: TSM, importance: low, importance_reason: "about NVIDIA's CEO, not TSMC's business"}
+  - {event_id: "kalshi:event:KXJOINJENSENHUANG-28JAN", ticker: TSM, importance: low, importance_reason: "about NVIDIA's CEO, not TSMC's business"}

@@ -1,0 +1,104 @@
+# One entry per dashboard tab, in tab order.
+# Identifiers that can be looked up are NOT hardcoded:
+#   - SEC CIK      -> resolved at collector startup from https://www.sec.gov/files/company_tickers.json (cached in DB)
+#   - DART corp_code -> resolved from OpenDART corpCode.xml by `dart_stock_code` (needs OPENDART_API_KEY)
+# Keyword matching (prediction-market discovery):
+#   keywords     : case-insensitive, matched on word boundaries
+#   keywords_cs  : case-sensitive whole-word tokens (short symbols that are also ordinary words)
+#   exclude      : case-insensitive phrases that veto a match (false positives)
+
+tickers:
+  - id: NVDA
+    tab_label: NVDA
+    display_name: NVIDIA Corporation
+    news_folder: NVDA
+    listings:
+      - {symbol: NVDA, yf: NVDA, exchange: Nasdaq, tz: America/New_York, currency: USD, role: primary, sec: true}
+    keywords: [NVIDIA, "Jensen Huang", 英伟达, 輝達, 엔비디아]
+    keywords_cs: [NVDA]
+    exclude: []
+
+  - id: TSM
+    tab_label: TSM
+    display_name: Taiwan Semiconductor Manufacturing Co.
+    news_folder: TSM
+    foreign_private_issuer: true
+    twse_code: "2330"
+    listings:
+      - {symbol: TSM, yf: TSM, exchange: NYSE (ADR), tz: America/New_York, currency: USD, role: primary, sec: true}
+      - {symbol: "2330.TW", yf: "2330.TW", exchange: TWSE, tz: Asia/Taipei, currency: TWD, role: secondary, sec: false, fx: TWDUSD=X}
+    keywords: [TSMC, "Taiwan Semiconductor", 台積電, 台积电]
+    keywords_cs: [TSM, "2330"]
+    exclude: []
+
+  - id: SK_HYNIX
+    tab_label: SK Hynix
+    display_name: SK hynix Inc.
+    news_folder: SK_HYNIX
+    dart_stock_code: "000660"
+    # Korean listing only in the price header (your choice, 2026-12-18). Price bets on SKHY stay on this tab, but
+    # their USD strikes are not compared with the KRW price (the implied range shows no "now" marker).
+    listings:
+      - {symbol: "000660.KS", yf: "000660.KS", exchange: KRX, tz: Asia/Seoul, currency: KRW, role: primary, sec: false, fx: KRWUSD=X}
+    # US activity is still tracked (your choice, 2026-12-18): SEC filings of SK hynix (CIK via SKHY: 6-K reports,
+    # 13D/13G large stakes, Form 144) and unusual trading volume of SKHY on Nasdaq. Not shown as a price card.
+    watch:
+      - {symbol: SKHY, yf: SKHY, exchange: Nasdaq, tz: America/New_York, currency: USD, sec: true}
+    keywords: ["SK hynix", Hynix, SK하이닉스, 하이닉스]
+    keywords_cs: [SKHY, "000660"]
+    exclude: []
+
+  - id: AVGO
+    tab_label: AVGO
+    display_name: Broadcom Inc.
+    news_folder: AVGO
+    listings:
+      - {symbol: AVGO, yf: AVGO, exchange: Nasdaq, tz: America/New_York, currency: USD, role: primary, sec: true}
+    keywords: [Broadcom, 博通, 브로드컴]
+    keywords_cs: [AVGO]
+    exclude: []
+
+  - id: MRVL_LITE
+    tab_label: MRVL + LITE
+    display_name: Marvell Technology / Lumentum Holdings
+    news_folder: MRVL_LITE
+    note: Covers Marvell, Lumentum and the Marvell–Lumentum merger.
+    listings:
+      - {symbol: MRVL, yf: MRVL, exchange: Nasdaq, tz: America/New_York, currency: USD, role: primary, sec: true, display_name: Marvell Technology}
+      - {symbol: LITE, yf: LITE, exchange: Nasdaq, tz: America/New_York, currency: USD, role: primary, sec: true, display_name: Lumentum Holdings}
+    keywords: [Marvell, Lumentum]
+    keywords_cs: [MRVL, LITE]
+    exclude: ["Marvel Studios", "Marvel Comics", "Marvel Cinematic"]
+
+  - id: ASML
+    tab_label: ASML
+    display_name: ASML Holding N.V.
+    news_folder: ASML
+    foreign_private_issuer: true
+    afm_issuer: ASML Holding N.V.
+    listings:
+      - {symbol: ASML, yf: ASML, exchange: Nasdaq, tz: America/New_York, currency: USD, role: primary, sec: true}
+      - {symbol: ASML.AS, yf: ASML.AS, exchange: Euronext Amsterdam, tz: Europe/Amsterdam, currency: EUR, role: secondary, sec: false, fx: EURUSD=X}
+    keywords: [ASML, 阿斯麦, 艾司摩爾]
+    keywords_cs: []
+    exclude: []
+
+  - id: CRDO
+    tab_label: CRDO
+    display_name: Credo Technology Group
+    news_folder: CRDO
+    listings:
+      - {symbol: CRDO, yf: CRDO, exchange: Nasdaq, tz: America/New_York, currency: USD, role: primary, sec: true}
+    keywords: ["Credo Technology"]
+    keywords_cs: [CRDO, Credo]
+    exclude: []
+
+  - id: META
+    tab_label: META
+    display_name: Meta Platforms, Inc.
+    news_folder: META            # appears once your news agent writes watchlist_reports/META (see the Meta file I gave you)
+    listings:
+      - {symbol: META, yf: META, exchange: Nasdaq, tz: America/New_York, currency: USD, role: primary, sec: true}
+    keywords: ["Meta Platforms", Facebook, Instagram, WhatsApp, "Mark Zuckerberg", Zuckerberg, "Reality Labs", "Meta AI"]
+    keywords_cs: [META, Meta]
+    exclude: []

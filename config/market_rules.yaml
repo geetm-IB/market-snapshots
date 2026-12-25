@@ -1,0 +1,61 @@
+# Rule-based filtering and ranking for prediction-market discovery (§3.1). Edit freely; the collector rereads
+# this every discovery run. Patterns are case-insensitive regular expressions matched against the EVENT title
+# (importance patterns: event title + question). To change one market or event, use market_overrides.yaml.
+
+# Noise patterns below EXCLUDE markets only for these tabs. On every other tab the same matches are kept and
+# flagged "low importance" with the reason. (Your choice, 2026-12-17: keep everything except on NVDA; 2026-12-25: META like NVDA.)
+exclusions_apply_to: [NVDA, META]
+
+# Order books: a market counts as "empty book" when the bid-ask spread is above this (probability points)
+# or one side has no orders. Flagged everywhere; hidden (not deleted, re-checked live) on these tabs.
+empty_book_spread: 0.30
+hide_empty_books_for: [NVDA, META]
+
+# Importance tier of the question topic, used with trading activity to rank markets (low is checked first).
+importance:
+  low:
+    - {pattern: "where will .* work|join (a new company|spacex|openai)|\\bjoin\\b.*\\bcompany\\b", reason: personal career move}
+    - {pattern: "\\btestif|\\bvisit|\\bmeet\\b|national security committee|\\bseen in public", reason: appearances / committees}
+    - {pattern: "\\bsay during\\b|earnings call|\\bmention", reason: earnings-call word market}
+    - {pattern: "\\bai (model|lab|agent)s?\\b|livebench|text arena|text to speech|pareto|vals index|top-ranked ai", reason: AI model leaderboard}
+    - {pattern: "person of the (year|decade)|ceo of the year|wealthiest|trillionaire|net worth|affairs?|divorce|pardon", reason: personal / awards}
+  high:
+    - {pattern: "\\bceo\\b|resign|removal|step(s)? down|\\bout as\\b|leave as|board", reason: leadership change}
+    - {pattern: "acqui|merger|\\bm&a\\b|take a stake|takes a stake|bankrupt|spin-?off", reason: corporate action}
+    - {pattern: "export|china|licen[cs]e|tariff|\\bban\\b|sanction|blackwell sales|\\bh200\\b|bis\\b", reason: export controls / China}
+    - {pattern: "charge|\\bfine|lawsuit|\\bsue\\b|\\bdoj\\b|\\bftc\\b|antitrust|subpoena|penalt|restatement|auditor|impeach", reason: legal / regulatory}
+    - {pattern: "revenue|\\beps\\b|earnings|guid(e|ance)|gross margin|capex|data center", reason: fundamentals / guidance}
+    - {pattern: "s&p 500|nasdaq-100|added to the", reason: index inclusion}
+    - {pattern: "shipment|ships\\b|launch|release|rubin|chip serves|custom chip|own chip", reason: product / customer}
+
+exclude_any:          # noise about people / rankings / AI-model leaderboards
+  - {pattern: "\\baffairs?\\b|\\bdivorce\\b", reason: personal life}
+  - {pattern: "\\bpardon", reason: pardons}
+  - {pattern: "\\barrested\\b|charged with a federal crime", reason: arrests / charges of people}
+  - {pattern: "person of the (year|decade)|ceo of the year", reason: awards}
+  - {pattern: "wealthiest|trillionaire|net worth", reason: personal wealth}
+  - {pattern: "mar-a-lago|\\bmeet with\\b|\\btalk to\\b|\\bspeak to\\b|seen in public", reason: meetings / appearances}
+  - {pattern: "\\bai (model|lab|agent)s?\\b|livebench|text arena|text to speech|pareto|vals index|top-ranked ai", reason: AI model leaderboards}
+  - {pattern: "california departure", reason: relocation lists}
+  - {pattern: "\\bsay during\\b|earnings call|\\bmention", reason: earnings-call word markets}
+
+exclude_if_not_head:  # only when the company appears in an outcome, not in the event title
+  - {pattern: "\\bsubpoena", reason: subpoena lists}
+  - {pattern: "\\blayoffs?\\b", reason: layoff lists}
+
+# Sector-wide questions that name no company (found with these keywords).
+sector_keywords: [semiconductor, "chip export", "AI chip", "chips act", "export control", "chip tariff"]
+# Your choice, 2026-12-18: sector-wide questions whose title matches `pattern` are linked to EVERY tab
+# (relevance "indirect", flagged so). Other sector questions (jobs, production statistics) stay unlinked and are
+# listed in the review report; link one by hand under `include` in market_overrides.yaml.
+sector_link:
+  skip_tickers: [META]          # chip export questions: chip tabs only (your call 2026-12-25; remove to link META too)
+  # chip / export-control questions only (not "crude oil exports"); only events found by sector_keywords qualify
+  pattern: "(?:chip|semiconductor|\\bai\\b|\\bbis\\b|rare earth)[^?]{0,60}export|export[^?]{0,40}(?:chip|semiconductor|control|licen[cs]e|ceiling|authority|location)|\\bmatch act\\b"
+  group: export-controls
+
+polymarket:
+  max_search_pages: 5
+kalshi:
+  full_scan_hours: 6          # page through every open event (slow: ~90 requests) this often
+  per_series_events: true     # cheap scan of series whose title/tags match, every discovery run

@@ -1,0 +1,5 @@
+__pycache__/
+state/
+out/
+pub/
+*.db
