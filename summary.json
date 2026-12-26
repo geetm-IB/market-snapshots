@@ -1,0 +1,17 @@
+{
+ "generated_at": "2026-12-26T20:41:35.625207Z",
+ "rows": {
+  "markets": 1223,
+  "market_ticker_links": 1397,
+  "price_ticks": 51293,
+  "market_daily": 24295,
+  "market_impact": 984,
+  "source_health": 5
+ },
+ "ran": {
+  "polymarket_discovery": "ok (627) in 25s",
+  "kalshi_discovery": "ok (283) in 112s",
+  "kalshi_live": "ok (417) in 9s",
+  "polymarket_live": "ok (555) in 1s"
+ }
+}
